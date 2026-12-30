@@ -96,7 +96,7 @@ class PythonIOSStarter(toga.App):
         card.add(tap_button)
 
         footer = toga.Label(
-            "Edit src/pythonios/app.py on Windows or Linux and push to rebuild.",
+            "Edit src/pythonios/app.py on Windows or Linux,\nthen push to rebuild.",
             style=Pack(
                 color="#475569",
                 font_size=12,

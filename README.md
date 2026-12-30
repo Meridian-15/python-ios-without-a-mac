@@ -132,6 +132,8 @@ briefcase create iOS --no-input
 briefcase run iOS
 ```
 
+We ran these steps there on December 30, 2026, over SSH from another Mac, with this template: 8 seconds for Python, 15 for Briefcase, 11 to create the Xcode project, 10 to build it, and 7 to build it again.
+
 Then open the Mac's desktop in your browser on Windows to tap through your app in the iPhone simulator (on Xcode 27, Briefcase opens Apple's Device Hub; pass `-d` to `briefcase run iOS` if you want to pick a specific iPhone model) and inspect Xcode directly. You are a standard user by default (Xcode, the simulator, and Homebrew work without `sudo`; administrator rights are available if you say so when you order, at the same price, with less memory). It costs US$139 a month (leave on any day and [you only pay for the days you had it](https://roomier.dev/mac/order?for=month)), US$59 a week, or US$15 a day (day and week plans end on their own).
 
 ## Pinned versions and what was checked
@@ -147,6 +149,7 @@ Verification status:
 
 - **Checked offline (`ci/selftest.sh`):** `bash -n` on all 11 scripts, Python syntax compilation and `unittest` suite, `pyproject.toml` PEP 621/639 and Briefcase metadata resolution (including `class_name` and multi-app/platform overrides), simulator selection against duplicate `iOS 27.2` runtimes, missing-secret errors in `ci/secrets.sh`, `ci/xcode.sh 27` Release Candidate skipping, mocked `ci/archive.sh` `project.pbxproj`/`Info.plist` patching and restore, and workflow script references.
 - **Pending first green GitHub Actions run:** live `briefcase create iOS`, `briefcase build iOS`, iPhone simulator boot and screenshot (`ci-out/simulator.png`), and unsigned Release `iphoneos` compilation on `xcode-27`.
+- **Run on a Mac mini M6 (macOS 27.3.1, Xcode 27.3, standard user, December 30, 2026, outside GitHub Actions):** `briefcase create iOS`, `briefcase build iOS`, and the app open on an iPhone simulator with Python 3.13.18.
 - **Not tried:** real code signing and TestFlight upload (`ship` job) require a paid Apple Developer Program account and have not been run against App Store Connect from this template.
 
 ---
