@@ -1,0 +1,28 @@
+# Briefcase generated projects and packages
+build/
+dist/
+logs/
+
+# CI outputs
+ci-out/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Signing files (never commit)
+*.p12
+*.cer
+*.pem
+*.key
+*.csr
+*.mobileprovision
+*.p8
+
+# OS
+.DS_Store
+Thumbs.db
