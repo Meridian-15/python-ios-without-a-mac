@@ -2,11 +2,9 @@
 
 Write your Python app on Windows with BeeWare Briefcase and let GitHub Actions' macOS runner build it, boot an iPhone simulator, and save a screenshot for free in a public repository with no Apple account. Add Apple Developer signing secrets when you want a signed `.ipa` for TestFlight; Kivy's `kivy-ios` still pins its embedded iOS Python recipe to 3.11.6, so this template uses BeeWare Briefcase and Toga on Python 3.13.
 
-<!-- After the first green GitHub Actions run on xcode-27, save simulator.png from the ios-simulator-screenshot artifact to docs/simulator.png, update the run link, and uncomment:
-<img src="docs/simulator.png" width="230" alt="This template's BeeWare Toga app in the iPhone simulator, captured by GitHub Actions">
+<img src="docs/simulator.png" width="230" alt="This template's BeeWare Toga app in the iPhone simulator, on a Mac mini M6">
 
-Captured on GitHub Actions' `xcode-27` runner from [its first green run](https://github.com/Meridian-15/python-ios-without-a-mac/actions).
--->
+That's this repository's app on December 30, 2026, in the iPhone simulator of our own Mac mini M6. GitHub built it too: [its first green run](https://github.com/Meridian-15/python-ios-without-a-mac/actions/runs/52646925828) took 9 minutes on GitHub's Mac, with a simulator picture and the unsigned iPhone build.
 
 ## Three steps from Windows
 
@@ -148,7 +146,7 @@ Checked December 30, 2026:
 Verification status:
 
 - **Checked offline (`ci/selftest.sh`):** `bash -n` on all 11 scripts, Python syntax compilation and `unittest` suite, `pyproject.toml` PEP 621/639 and Briefcase metadata resolution (including `class_name` and multi-app/platform overrides), simulator selection against duplicate `iOS 27.2` runtimes, missing-secret errors in `ci/secrets.sh`, `ci/xcode.sh 27` Release Candidate skipping, mocked `ci/archive.sh` `project.pbxproj`/`Info.plist` patching and restore, and workflow script references.
-- **Pending first green GitHub Actions run:** live `briefcase create iOS`, `briefcase build iOS`, iPhone simulator boot and screenshot (`ci-out/simulator.png`), and unsigned Release `iphoneos` compilation on `xcode-27`.
+- **Ran on GitHub's `xcode-27`** ([December 30, 2026](https://github.com/Meridian-15/python-ios-without-a-mac/actions/runs/52646925828)): `briefcase create iOS`, `briefcase build iOS`, the iPhone simulator with its screenshot, and the unsigned Release `iphoneos` build.
 - **Run on a Mac mini M6 (macOS 27.3.1, Xcode 27.3, standard user, December 30, 2026, outside GitHub Actions):** `briefcase create iOS`, `briefcase build iOS`, and the app open on an iPhone simulator with Python 3.13.18.
 - **Not tried:** real code signing and TestFlight upload (`ship` job) require a paid Apple Developer Program account and have not been run against App Store Connect from this template.
 
