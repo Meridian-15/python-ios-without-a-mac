@@ -21,8 +21,8 @@ if [ -d "$xcodeproj" ] && [ "${CI_FORCE_CREATE:-0}" != "1" ]; then
   exit 0
 fi
 
-echo "=== Running briefcase create iOS --no-input ==="
-briefcase create iOS --no-input
+echo "=== Running briefcase create iOS --no-input -a $app_name ==="
+briefcase create iOS --no-input -a "$app_name"
 
 if [ ! -d "$xcodeproj" ]; then
   stop "Briefcase did not create $xcodeproj" "Check pyproject.toml and the Briefcase output above."

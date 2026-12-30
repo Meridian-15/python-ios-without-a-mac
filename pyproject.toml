@@ -1,10 +1,10 @@
 [tool.briefcase]
-project_name = "Python iOS Starter"
+project_name = "python-ios-starter"
 bundle = "com.example"
 version = "0.1.0"
 url = "https://github.com/Meridian-15/python-ios-without-a-mac"
 license = "MIT"
-license_files = ["LICENSE"]
+license-files = ["LICENSE"]
 authors = [
     { name = "Roomier", email = "hello@roomier.dev" },
 ]
@@ -28,23 +28,23 @@ test_requires = [
 [tool.briefcase.app.pythonios.macOS]
 universal_build = true
 requires = [
-    "toga-cocoa~=0.6.0",
+    "toga-cocoa==0.6.0",
     "std-nslog~=2.0.0; python_version < '3.14'",
 ]
 
 [tool.briefcase.app.pythonios.linux]
 requires = [
-    "toga-gtk~=0.6.0",
+    "toga-gtk==0.6.0",
 ]
 
 [tool.briefcase.app.pythonios.windows]
 requires = [
-    "toga-winforms~=0.6.0",
+    "toga-winforms==0.6.0",
 ]
 
 [tool.briefcase.app.pythonios.iOS]
 requires = [
-    "toga-iOS~=0.6.0",
+    "toga-iOS==0.6.0",
 ]
 min_os_version = "17.0"
 # Remove static .a libraries from third-party wheels before App Store validation.
@@ -54,5 +54,5 @@ cleanup_paths = [
 
 [tool.briefcase.app.pythonios.android]
 requires = [
-    "toga-android~=0.6.0",
+    "toga-android==0.6.0",
 ]

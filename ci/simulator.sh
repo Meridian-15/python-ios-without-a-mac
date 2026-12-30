@@ -5,16 +5,33 @@ set -euo pipefail
 # shellcheck source=ci/common.sh
 . "$(dirname "$0")/common.sh"
 
+app_name="$(briefcase_meta app_name || true)"
 formal_name="$(briefcase_meta formal_name || true)"
 bundle_dir="$(briefcase_meta bundle_dir || true)"
 xcodeproj="$(briefcase_meta xcodeproj || true)"
 
-if [ -z "$xcodeproj" ] || [ ! -d "$xcodeproj" ]; then
+if [ -z "$app_name" ] || [ -z "$xcodeproj" ] || [ ! -d "$xcodeproj" ]; then
   stop "Missing Briefcase Xcode project" "Run ci/prepare.sh before ci/simulator.sh."
 fi
 
+# Pick a single-screen iPhone under the newest available iOS simulator runtime before
+# calling Briefcase so `-d` avoids Briefcase's SE-class auto-selection error on newer runtimes.
+picked="$(xcrun simctl list -j | pick_iphone_simulator || true)"
+runtime="${picked%%|*}"
+rest="${picked#*|}"
+device_name="${rest%%|*}"
+phone="${rest#*|}"
+
+if [ -z "$picked" ] || [ -z "$phone" ] || [ "$phone" = "$picked" ]; then
+  echo "Available simulators on this Mac:" >&2
+  xcrun simctl list devices available >&2 || true
+  stop "No iPhone simulator is installed on this Mac" "Install an iOS simulator runtime with \`xcodebuild -downloadPlatform iOS\`."
+fi
+
+echo "Using simulator: $device_name ($runtime, $phone)"
+
 echo "=== Building for iOS simulator with Briefcase ==="
-briefcase build iOS --no-input
+briefcase build iOS --no-input -a "$app_name" -d "$phone"
 
 sim_dir="$bundle_dir/build/Debug-iphonesimulator"
 app="$(find_app_bundle "$sim_dir" "$formal_name" || true)"
@@ -27,33 +44,6 @@ if [ -z "$bundle_id" ]; then
   stop "Could not read CFBundleIdentifier" "Checked $app/Info.plist and pyproject.toml."
 fi
 exec_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist" 2>/dev/null || printf '%s' "$formal_name")"
-
-# Pick the first available iPhone under the newest installed iOS simulator runtime.
-picked="$(xcrun simctl list devices available | awk '
-  /^-- / {
-    runtime = $0
-    sub(/^-- /, "", runtime)
-    sub(/ --$/, "", runtime)
-    ios = (runtime ~ /^iOS /)
-  }
-  ios && /^ +iPhone/ {
-    print runtime "|" $0
-    ios = 0
-  }
-' | tail -1)"
-
-runtime="${picked%%|*}"
-device_line="${picked#*|}"
-phone="$(printf '%s\n' "$device_line" | sed -n 's/.*(\([0-9A-F-]\{36\}\)).*/\1/p')"
-device_name="$(printf '%s\n' "$device_line" | sed -e 's/^[[:space:]]*//' -e 's/ ([0-9A-F-]\{36\}).*//')"
-
-if [ -z "$phone" ]; then
-  echo "Available simulators on this Mac:" >&2
-  xcrun simctl list devices available >&2 || true
-  stop "No iPhone simulator is installed on this Mac" "Install an iOS simulator runtime with \`xcodebuild -downloadPlatform iOS\`."
-fi
-
-echo "Using simulator: $device_name ($runtime, $phone)"
 
 probe="$TEMP/simulator-probe-$RUN.png"
 cleanup() {
@@ -77,11 +67,17 @@ echo "=== Installing and launching $bundle_id ==="
 xcrun simctl install "$phone" "$app"
 launch_out="$(xcrun simctl launch "$phone" "$bundle_id")"
 echo "$launch_out"
+app_pid="$(printf '%s\n' "$launch_out" | sed -n 's/.*: \([0-9][0-9]*\)$/\1/p' | tail -1)"
 
 mkdir -p ci-out
 rendered=0
 sleep 4
 for attempt in 1 2 3 4 5 6 7 8 9 10; do
+  if [ -n "$app_pid" ] && ! kill -0 "$app_pid" 2>/dev/null; then
+    echo "App process $app_pid exited before screenshot; dumping recent app logs." >&2
+    xcrun simctl spawn "$phone" log show --last 2m --predicate "process == \"$exec_name\"" --style compact 2>/dev/null | tail -n 40 >&2 || true
+    stop "App crashed after launch" "$bundle_id (PID $app_pid) exited on $device_name ($runtime) before a screenshot could be taken."
+  fi
   xcrun simctl io "$phone" screenshot --type=png "$probe" >/dev/null 2>&1 || true
   if [ -s "$probe" ] && python3 - "$probe" <<'PY'
 import struct, sys, zlib

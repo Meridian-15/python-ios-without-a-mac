@@ -10,7 +10,7 @@ when="${1:-after}"
 
 take_profile() {
   local uuid
-  uuid="$(cat "$1")"
+  uuid="$(cat "$1" 2>/dev/null || true)"
   if [[ "$uuid" =~ ^[0-9A-Za-z-]+$ ]]; then
     rm -f "${PROFILES:?}/${uuid:?}.mobileprovision"
     echo "Removed provisioning profile $uuid"

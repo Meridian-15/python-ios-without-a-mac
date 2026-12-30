@@ -24,30 +24,39 @@ fi
 
 work="$(mktemp -d "$TEMP/ios-archive-$RUN.XXXXXX")"
 pbx_backup="$work/project.pbxproj.orig"
+plist_backup="$work/Info.plist.orig"
 cp "$pbxproj" "$pbx_backup"
-
-cleanup() {
-  if [ -f "$pbx_backup" ]; then
-    mv -f "$pbx_backup" "$pbxproj"
-  fi
-  rm -rf "${work:?}"
-}
-trap cleanup EXIT
 
 if [ ! -f "$info_plist" ]; then
   info_plist="$(find "$(briefcase_meta bundle_dir)" -maxdepth 2 -name '*-Info.plist' | head -n 1 || true)"
 fi
 if [ -n "$info_plist" ] && [ -f "$info_plist" ]; then
+  cp "$info_plist" "$plist_backup"
+fi
+
+cleanup() {
+  if [ -f "$pbx_backup" ]; then
+    mv -f "$pbx_backup" "$pbxproj"
+  fi
+  if [ -n "$info_plist" ] && [ -f "$plist_backup" ]; then
+    mv -f "$plist_backup" "$info_plist"
+  fi
+  rm -rf "${work:?}"
+}
+trap cleanup EXIT
+
+if [ -n "$info_plist" ] && [ -f "$info_plist" ]; then
   plutil -replace CFBundleVersion -string "$build_number" "$info_plist"
+  plutil -replace CFBundleIdentifier -string "$SIGN_BUNDLE_ID" "$info_plist"
 fi
 
 # Patch manual signing strictly on the app target's Release configuration and ensure a shared
 # .xcscheme exists (Briefcase's iOS template omits xcshareddata/xcschemes).
-python3 - "$pbxproj" "$xcodeproj" "$formal_name" "$configuration" "$SIGN_IDENTITY" "$SIGN_TEAM" "$SIGN_PROFILE" <<'PY'
+scheme="$(python3 - "$pbxproj" "$xcodeproj" "$formal_name" "$configuration" "$SIGN_IDENTITY" "$SIGN_TEAM" "$SIGN_PROFILE" "$SIGN_BUNDLE_ID" <<'PY'
 import json, os, re, subprocess, sys
 from xml.sax.saxutils import escape
 
-pbx_path, xcodeproj, target_name, config_name, identity, team, profile = sys.argv[1:8]
+pbx_path, xcodeproj, target_name, config_name, identity, team, profile, bundle_id = sys.argv[1:9]
 proj = json.loads(subprocess.check_output(["plutil", "-convert", "json", "-o", "-", pbx_path]).decode())
 objs = proj.get("objects", {})
 
@@ -95,6 +104,7 @@ updates = [
     ("CODE_SIGN_IDENTITY", f'"{identity}"'),
     ('"CODE_SIGN_IDENTITY[sdk=iphoneos*]"', f'"{identity}"'),
     ("DEVELOPMENT_TEAM", team),
+    ("PRODUCT_BUNDLE_IDENTIFIER", f'"{bundle_id}"'),
     ("PROVISIONING_PROFILE_SPECIFIER", f'"{profile}"'),
 ]
 
@@ -116,6 +126,7 @@ if not os.path.exists(scheme_path):
     proj_container = escape(os.path.basename(xcodeproj))
     esc_name = escape(resolved_name)
     esc_app = escape(f"{resolved_name}.app")
+    esc_cfg = escape(config_name)
     scheme_xml = f'''<?xml version="1.0" encoding="UTF-8"?>
 <Scheme LastUpgradeVersion="2700" version="1.7">
    <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
@@ -125,12 +136,15 @@ if not os.path.exists(scheme_path):
          </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
-   <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES"/>
+   <ArchiveAction buildConfiguration="{esc_cfg}" revealArchiveInOrganizer="YES"/>
 </Scheme>
 '''
     with open(scheme_path, "w", encoding="utf-8") as f:
         f.write(scheme_xml)
+
+sys.stdout.write(resolved_name)
 PY
+)"
 
 plutil -lint "$pbxproj" >/dev/null
 
@@ -139,7 +153,7 @@ mkdir -p ci-out/ipa
 echo "=== Archiving and signing with Xcode ==="
 xcodebuild archive \
   -project "$xcodeproj" \
-  -scheme "$formal_name" \
+  -scheme "$scheme" \
   -configuration "$configuration" \
   -destination 'generic/platform=iOS' \
   -archivePath "$work/App.xcarchive" \

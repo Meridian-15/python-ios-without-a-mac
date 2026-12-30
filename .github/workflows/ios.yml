@@ -40,12 +40,13 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: pyproject.toml
+          cache-dependency-path: |
+            pyproject.toml
+            .github/workflows/ios.yml
       - run: ci/clean.sh before
       - run: ci/xcode.sh "${{ env.XCODE_MAJOR }}"
       - name: Install Briefcase and run unit tests
         run: |
-          python -m pip install --upgrade pip
           python -m pip install "briefcase==${BRIEFCASE_VERSION}"
           PYTHONPATH=src python -m unittest discover -s tests -v
       - name: Generate iOS Xcode project with Briefcase
@@ -97,13 +98,13 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: pyproject.toml
+          cache-dependency-path: |
+            pyproject.toml
+            .github/workflows/ios.yml
       - run: ci/clean.sh before
       - run: ci/xcode.sh "${{ env.XCODE_MAJOR }}"
       - name: Install Briefcase
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install "briefcase==${BRIEFCASE_VERSION}"
+        run: python -m pip install "briefcase==${BRIEFCASE_VERSION}"
       - run: ci/prepare.sh
       - run: ci/sign-in.sh
         env:

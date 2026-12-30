@@ -12,7 +12,7 @@ for app in "${CI_APPLICATIONS:-/Applications}"/Xcode*.app; do
   real="$(cd "$app" && pwd -P)"
   version="$(plutil -extract CFBundleShortVersionString raw "$real/Contents/version.plist" 2>/dev/null)" || continue
   # Skip betas and release candidates so simulator runtimes match a finished SDK.
-  case "${real##*/}" in *[Bb]eta* | *[Cc]andidate*) continue ;; esac
+  case "${real##*/}" in *[Bb]eta* | *[Cc]andidate* | *_RC*) continue ;; esac
   case "$found " in *" $version "*) ;; *) found="$found $version" ;; esac
   if [ -n "$want" ]; then
     case "$version" in

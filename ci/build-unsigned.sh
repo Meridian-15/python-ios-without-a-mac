@@ -31,6 +31,7 @@ xcodebuild build \
   EXPANDED_CODE_SIGN_IDENTITY_NAME="-" \
   DEVELOPMENT_TEAM="" \
   SYMROOT="$work/symroot" \
+  OBJROOT="$work/objroot" \
   -quiet
 
 app="$(find_app_bundle "$work/symroot/Release-iphoneos" "$formal_name" || true)"
