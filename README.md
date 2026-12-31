@@ -134,7 +134,7 @@ briefcase run iOS
 
 We ran these steps there on December 30, 2026, over SSH from another Mac, with this template: 8 seconds for Python, 15 for Briefcase, 11 to create the Xcode project, 10 to build it, and 7 to build it again.
 
-Then open the Mac's desktop in your browser on Windows to tap through your app in the iPhone simulator (on Xcode 27, Briefcase opens Apple's Device Hub; pass `-d` to `briefcase run iOS` if you want to pick a specific iPhone model) and inspect Xcode directly. You are a standard user by default (Xcode, the simulator, and Homebrew work without `sudo`; administrator rights are available if you say so when you order, at the same price, with less memory). It costs US$139 a month (leave on any day and [you only pay for the days you had it](https://roomier.dev/mac/order?for=month)), US$59 a week, or US$15 a day (day and week plans end on their own).
+Then open the Mac's desktop in your browser on Windows to tap through your app in the iPhone simulator (on Xcode 27, Briefcase opens Apple's Device Hub; pass `-d` to `briefcase run iOS` if you want to pick a specific iPhone model) and inspect Xcode directly. You are a standard user by default (Xcode, the simulator, and Homebrew work without `sudo`; administrator rights are available if you say so when you order, at the same price, with less memory). It costs US$139 a month (leave on any day and [you only pay for the days you had it](https://roomier.dev/mac/order?for=month&from=github)), US$59 a week, or [US$15 a day](https://roomier.dev/mac/order?for=day&from=github) (day and week plans end on their own).
 
 ## Pinned versions and what was checked
 
