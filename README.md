@@ -6,6 +6,8 @@ Write your Python app on Windows with BeeWare Briefcase and let GitHub Actions' 
 
 That's this repository's app on December 30, 2026, in the iPhone simulator of our own Mac mini M6. GitHub built it too: [its first green run](https://github.com/Meridian-15/python-ios-without-a-mac/actions/runs/52646925828) took 9 minutes on GitHub's Mac, with a simulator picture and the unsigned iPhone build.
 
+We're [Roomier](https://roomier.dev), and we rent out Macs. If you need to tap through your app instead of reading CI screenshots, you can run it in the iPhone simulator of a rented Mac mini M6, with its desktop in your browser on Windows. Xcode 27.3 and the iPhone simulator are on it, and nobody asks for your ID. It's [US$15 a day](https://roomier.dev/mac/order?for=day&from=github), US$59 a week or US$139 a month. [What it's good for](#when-you-want-to-tap-the-app-yourself-and-look-for-a-fault)
+
 ## Three steps from Windows
 
 1. **Create your repository from this template.** Click **Use this template** on GitHub, pick **Public** so GitHub's standard macOS runners are free, and clone it on Windows.
